@@ -5,7 +5,7 @@ lua54 'yes'
 name 'whip_fuel'
 description 'Fuel for whip: a tank on every car that driving burns, petrol pumps (a nozzle on each side, paid at the pump), jerry cans, and the hose (with whip_rope).'
 author 'Whippy'
-version '1.0.2'
+version '1.0.3'
 whip_updates 'WHIPFX/whip_fuel'   -- whip_core checks this repository's releases for a newer version
 
 -- without this resource whip has no fuel at all: cars just drive
@@ -28,7 +28,7 @@ server_scripts {
     'server/tank.lua',       -- the fuel stat, and the engine held off on an empty tank
     'server/pumps.lua',      -- the nozzles, the fills, the money
     'server/jerry_can.lua',  -- pouring a can into a car, filling one at a pump
-    'server/hose.lua',       -- the pump's hose, with whip_rope when it runs
+    'server/hose.lua',       -- the pump's hose, with whip_rope (1.1.0 or newer) when it runs
 }
 
 -- the modern pumps' screens and the old pumps' dials
