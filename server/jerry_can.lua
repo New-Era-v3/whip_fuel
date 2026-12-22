@@ -178,15 +178,21 @@ local function fillCan(src, _, payment, x, y, z)
     units, price = canQuote(can)
     if units <= 0 then filling[src] = nil return finish(false, 'Your jerry can is already full') end
 
-    -- The fuel and the payment land together: inside this handler whip_core writes the can's change with the charge,
-    -- so both happen or neither does. Refused, the can goes back to what it held.
-    local was = can.level
-    exports.whip_core:SetItemMetadata(can.addr, { fuel = 100 })
+    -- Paid first, then filled: filled first, a can poured or handed on during a bank charge's wait would keep fuel
+    -- nobody paid for. It may have been moved or swapped in that wait: read again, and refunded if what is in the hand
+    -- is not what was priced.
     local receipt, payErr = exports.whip_core:ChargePlayer(src, price, { method = payment, reason = 'Fuel: jerry can' })
-    filling[src] = nil
     if not receipt then
-        exports.whip_core:SetItemMetadata(can.addr, { fuel = was })
+        filling[src] = nil
         return finish(false, payErr or 'Payment failed')
+    end
+    can = heldCan(src)
+    local priceNow = can and select(2, canQuote(can))
+    local filled = priceNow == price and exports.whip_core:SetItemMetadata(can.addr, { fuel = 100 })
+    filling[src] = nil
+    if not filled then
+        exports.whip_core:RefundPlayer(receipt)
+        return finish(false, 'You put the jerry can away')
     end
     exports.whip_core:NotifyPlayer(src, ('Jerry can filled: $%d'):format(price), 'success')
     return finish(true)
